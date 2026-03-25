@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #eceae7;
+  --bg-shell: #e4e1dd;
+  --surface-primary: #f6f4f1;
+  --surface-secondary: #efebe6;
+  --surface-tertiary: #e7e2dc;
+  --border-soft: #d8d2cb;
+  --border-faint: #e5dfd8;
+  --text-primary: #1f1b18;
+  --text-secondary: #5e5650;
+  --text-muted: #8a817a;
+  --accent-live: #d59f65;
+  --accent-tension: #c97c73;
+  --accent-success: #8fae8d;
+  --accent-technical: #7277a6;
+  --accent-warning: #c68a5a;
+  --accent-dark-stage: #553731;
+  --accent-glow: #e7c6a3;
+  --shadow-card: 0 10px 30px rgba(31, 27, 24, 0.05);
+  --shadow-shell: 0 24px 60px rgba(31, 27, 24, 0.08);
+  --shadow-stage: 0 30px 80px rgba(85, 55, 49, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg-canvas);
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, rgba(231, 198, 163, 0.35), transparent 24%),
+    linear-gradient(180deg, #ede9e4 0%, #eceae7 100%);
+  color: var(--text-primary);
+}
+
+::selection {
+  background: rgba(213, 159, 101, 0.22);
+}

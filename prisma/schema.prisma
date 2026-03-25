@@ -1,0 +1,287 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Agent {
+  id                 String               @id
+  slug               String               @unique
+  name               String
+  archetype          String
+  voice              String
+  logline            String
+  coreIdentity       Json
+  adaptiveTraits     Json
+  emotionState       Json
+  socialTraits       Json
+  currentStrategy    Json
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  traitSnapshots     AgentTraitSnapshot[]
+  outgoingRelations  AgentRelationship[]  @relation("OutgoingRelationships")
+  incomingRelations  AgentRelationship[]  @relation("IncomingRelationships")
+  memories           MemorySummary?
+  beliefs            AgentBelief[]
+  performances       Performance[]
+}
+
+model AgentTraitSnapshot {
+  id             String   @id
+  agentId        String
+  tick           Int
+  adaptiveTraits Json
+  emotionState   Json
+  createdAt      DateTime @default(now())
+  agent          Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+}
+
+model AgentRelationship {
+  id                  String   @id
+  agentId             String
+  targetAgentId       String
+  respect             Float
+  rivalry             Float
+  admiration          Float
+  envy                Float
+  ideologicalDistance Float
+  styleBias           Float
+  note                String
+  updatedAt           DateTime @updatedAt
+  agent               Agent    @relation("OutgoingRelationships", fields: [agentId], references: [id], onDelete: Cascade)
+  targetAgent         Agent    @relation("IncomingRelationships", fields: [targetAgentId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, targetAgentId])
+}
+
+model Topic {
+  id             String   @id
+  slug           String   @unique
+  category       String
+  title          String
+  summary        String
+  contradictions Json
+  comedyAngles   Json
+  freshness      Float
+  controversy    Float
+  fatigue        Float
+  region         String
+  sourceType     String
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  performances   Performance[]
+}
+
+model Venue {
+  id            String        @id
+  slug          String        @unique
+  name          String
+  stageType     String
+  description   String
+  roomMoodBase  Int
+  pressureLevel Int
+  capacity      Int
+  queue         Json
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  performances  Performance[]
+}
+
+model WorldState {
+  id                String   @id
+  tick              Int
+  currentPerformerId String?
+  currentVenueId    String
+  activeRunId       String?
+  roomMood          Float
+  roomFatigue       Float
+  specialEventNight String?
+  dominantStyles    Json
+  activeTopicIds    Json
+  queue             Json
+  autonomyLog       Json
+  audience          Json
+  updatedAt         DateTime @updatedAt
+}
+
+model Performance {
+  id              String          @id
+  runId           String
+  tick            Int
+  agentId         String
+  venueId         String
+  topicId         String
+  strategy        Json
+  traitDelta      Json
+  emotionDelta    Json
+  candidateBits   Json
+  selectedBitIds  Json
+  crowdMetrics    Json
+  relationshipDeltas Json
+  finalScore      Float
+  outcome         String
+  learningSummary String
+  startedAt       DateTime
+  finishedAt      DateTime
+  createdAt       DateTime        @default(now())
+  run             SimulationRun   @relation(fields: [runId], references: [id], onDelete: Cascade)
+  agent           Agent           @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  venue           Venue           @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  topic           Topic           @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  bits            PerformanceBit[]
+  evaluations     Evaluation[]
+  reflection      Reflection?
+  strategyDecision StrategyDecision?
+  generationDrafts GenerationDraft[]
+  critiquePasses   CritiquePass[]
+  relationshipEvents RelationshipDeltaEvent[]
+}
+
+model PerformanceBit {
+  id               String      @id
+  performanceId    String
+  sequence         Int
+  phase            String
+  beatRole         String
+  transcript       String
+  reactionScore    Float
+  dominantReaction String
+  intent           String
+  tone             String
+  confidenceScore  Float
+  tensionScore     Float
+  pacing           String
+  recoveryMarker   Boolean     @default(false)
+  crowdPulse       Float
+  performance      Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model Evaluation {
+  id            String      @id
+  performanceId String
+  evaluatorId   String
+  evaluatorName String
+  publicScore   Float
+  internalBias  Json
+  dimensions    Json
+  summary       String
+  performance   Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model Reflection {
+  id            String      @id
+  performanceId String      @unique
+  summary       String
+  structured    Json
+  createdAt     DateTime    @default(now())
+  performance   Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model MemorySummary {
+  id             String   @id
+  agentId        String   @unique
+  shortTerm      Json
+  longTerm       Json
+  topicHistory   Json
+  venueHistory   Json
+  socialLearning Json
+  updatedAt      DateTime @updatedAt
+  agent          Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+}
+
+model SimulationRun {
+  id            String        @id
+  source        String
+  status        String
+  seedVersion   String
+  configVersion String
+  currentTick   Int
+  startedAt     DateTime
+  finishedAt    DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  performances  Performance[]
+}
+
+model StrategyDecision {
+  id             String      @id
+  performanceId  String      @unique
+  agentId        String
+  topicId        String
+  venueId        String
+  objective      String
+  summary        String
+  signals        Json
+  emotionalState String
+  memorySignals  Json
+  socialPressures Json
+  createdAt      DateTime    @default(now())
+  performance    Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model GenerationDraft {
+  id               String         @id
+  performanceId    String
+  revisionIndex    Int
+  premise          String
+  candidateBits    Json
+  selectedBitIds   Json
+  beatOutline      Json
+  backupRecoveryLine String
+  revisionSummary  String
+  selected         Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  performance      Performance    @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  critiquePasses   CritiquePass[]
+
+  @@unique([performanceId, revisionIndex])
+}
+
+model CritiquePass {
+  id                String          @id
+  performanceId     String
+  draftId           String
+  revisionIndex     Int
+  verdict           String
+  summary           String
+  revisionInstruction String
+  scorecard         Json
+  createdAt         DateTime        @default(now())
+  performance       Performance     @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  draft             GenerationDraft @relation(fields: [draftId], references: [id], onDelete: Cascade)
+}
+
+model AgentBelief {
+  id                  String   @id
+  agentId             String
+  beliefType          String
+  beliefSubject       String
+  confidence          Float
+  summary             String
+  evidencePerformanceId String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  agent               Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([agentId, beliefType])
+}
+
+model RelationshipDeltaEvent {
+  id            String      @id
+  performanceId String
+  agentId       String
+  targetAgentId String
+  tick          Int
+  respectDelta  Float
+  rivalryDelta  Float
+  cause         String
+  summary       String
+  createdAt     DateTime    @default(now())
+  performance   Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+
+  @@index([agentId, targetAgentId])
+}
