@@ -108,6 +108,17 @@ npm test
 npm run build
 ```
 
+## Deployment starter
+
+The recommended low-cost launch shape is:
+
+- Vercel for the Next.js app
+- Neon for Postgres
+- Vercel cron to advance the world once per day on the Hobby plan
+- Railway later if you need a true always-on worker
+
+Deployment-specific notes live in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
+
 ## Database workflow
 
 Useful Prisma commands:

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/internal/advance-world?steps=1&source=scheduled",
+      "schedule": "0 17 * * *"
+    }
+  ]
+}
