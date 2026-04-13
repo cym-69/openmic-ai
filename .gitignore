@@ -13,3 +13,7 @@ prisma/dev.db
 Thumbs.db
 .idea
 .vscode
+
+.superpowers
+.omx
+plans/*.tmp

@@ -92,6 +92,8 @@ DATABASE_URL="postgresql://postgres:postgres@localhost:5432/openmic_ai?schema=pu
 npm run prisma:generate
 ```
 
+On a Windows + WSL workflow, this schema is configured to generate both the native engine and `debian-openssl-3.0.x`, and `npm test` regenerates Prisma Client before Vitest so local verification does not depend on which OS generated it last.
+
 ### 4. Run the app
 
 ```bash
